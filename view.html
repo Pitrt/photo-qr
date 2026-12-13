@@ -55,8 +55,8 @@ const SITE='https://pitrt.github.io/photo-qr/photos/';
 const CDN='https://cdn.jsdelivr.net/gh/Pitrt/photo-qr@main/photos/';
 
 const enc=encodeURIComponent(name);
-// 依次尝试多个源：raw 实时 → 站点 → CDN
-const sources=[RAW+enc, SITE+enc, CDN+enc];
+// 依次尝试多个源：站点域名最稳定 → raw → CDN
+const sources=[SITE+enc, RAW+enc, CDN+enc];
 
 document.getElementById('title').textContent=decodeURIComponent(name.split('_').slice(2).join('_'))||'照片';
 
