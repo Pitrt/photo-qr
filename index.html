@@ -227,19 +227,13 @@ function draw(guide){
   const qs=Math.round(w*state.qrRatio);
   const x=Math.round(state.cx*w-qs/2), y=Math.round(state.cy*h-qs/2);
   const pad=Math.round(qs*0.08);
-  const fontPx=Math.max(12,Math.round(w*0.022));
-  const tipH=Math.round(fontPx*1.8);
-  const cardW=qs+pad*2, cardH=qs+pad*2+tipH;
+  const cardW=qs+pad*2, cardH=qs+pad*2;
 
-  // 白底卡片
+  // 白底卡片（无提示文字）
   ctx.fillStyle='#ffffff';
   rr(ctx,x-pad,y-pad,cardW,cardH,Math.round(qs*0.03));ctx.fill();
   // 二维码
   ctx.drawImage(qc,x,y,qs,qs);
-  // 提示文字
-  ctx.fillStyle='#555';ctx.font=fontPx+'px -apple-system,"PingFang SC",sans-serif';
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('扫码查看证书',x+qs/2,y+qs+pad+tipH/2);
 
   if(guide){
     ctx.strokeStyle='rgba(79,110,247,.9)';ctx.lineWidth=Math.max(2,w*0.002);
