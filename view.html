@@ -2,75 +2,46 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
 <title>照片查看</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{background:#111318;color:#eee;
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-    display:flex;flex-direction:column;min-height:100vh;-webkit-font-smoothing:antialiased}
-  .top{padding:16px 20px;display:flex;align-items:center;gap:12px;
-    background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.07)}
-  .top .dot{width:9px;height:9px;border-radius:50%;background:#4f6ef7;flex:none}
-  .top .tt{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;min-height:60vh}
-  .stage img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px;
-    box-shadow:0 10px 50px rgba(0,0,0,.5)}
+  html,body{height:100%;width:100%}
+  body{background:#000;overflow:hidden;-webkit-font-smoothing:antialiased}
+  .stage{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+  .stage img{display:block;max-width:100%;max-height:100%;object-fit:contain;
+    -webkit-touch-callout:default;user-select:none}
   .loading{color:#888;font-size:14px;text-align:center}
   .loading .spin{display:inline-block;width:18px;height:18px;border:2px solid #444;
-    border-top-color:#4f6ef7;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-4px;margin-right:8px}
+    border-top-color:#666;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-4px;margin-right:8px}
   @keyframes sp{to{transform:rotate(360deg)}}
-  .err{text-align:center;color:#b9bec7;padding:40px 20px;line-height:2}
+  .err{text-align:center;color:#b9bec7;padding:40px 20px;line-height:2;font-size:14px}
   .err .ic{font-size:48px;opacity:.5}
-  .bottom{padding:16px 20px 28px;display:flex;gap:12px;justify-content:center;
-    background:rgba(255,255,255,.04);border-top:1px solid rgba(255,255,255,.07)}
-  .bottom a{flex:1;max-width:320px;text-align:center;text-decoration:none;
-    padding:13px;border-radius:11px;font-size:15px;font-weight:600}
-  .save{background:#4f6ef7;color:#fff}
-  .save:hover{background:#3d5ce8}
-  .open{background:rgba(255,255,255,.1);color:#eee}
-  .open:hover{background:rgba(255,255,255,.16)}
 </style>
 </head>
 <body>
-<div class="top">
-  <span class="dot"></span>
-  <span class="tt" id="title">照片</span>
-</div>
 <div class="stage" id="stage">
-  <div class="loading"><span class="spin"></span>照片加载中…</div>
-</div>
-<div class="bottom" id="bottom" style="display:none">
-  <a class="save" id="save" download>保存图片</a>
-  <a class="open" id="open" target="_blank" rel="noopener">查看原图</a>
+  <div class="loading"><span class="spin"></span>加载中…</div>
 </div>
 
 <script>
-// 从地址栏 ?img=xxx 读取文件名
 const params=new URLSearchParams(location.search);
 const name=params.get('img')||'';
 const RAW='https://raw.githubusercontent.com/Pitrt/photo-qr/main/photos/';
 const SITE='https://pitrt.github.io/photo-qr/photos/';
 const CDN='https://cdn.jsdelivr.net/gh/Pitrt/photo-qr@main/photos/';
-
 const enc=encodeURIComponent(name);
-// 依次尝试多个源：站点域名最稳定 → raw → CDN
 const sources=[SITE+enc, RAW+enc, CDN+enc];
 
-document.getElementById('title').textContent=decodeURIComponent(name.split('_').slice(2).join('_'))||'照片';
-
 if(!name){
-  document.getElementById('stage').innerHTML=
-    '<div class="err"><div class="ic">🖼️</div>没有指定照片</div>';
+  document.getElementById('stage').innerHTML='<div class="err"><div class="ic">🖼️</div>没有指定照片</div>';
 }else{
   tryLoad(0);
 }
 
 function tryLoad(i){
   if(i>=sources.length){
-    document.getElementById('stage').innerHTML=
-      '<div class="err"><div class="ic">😕</div>照片暂时无法加载<br>请稍后重试或联系分享者</div>';
+    document.getElementById('stage').innerHTML='<div class="err"><div class="ic">😕</div>照片暂时无法加载<br>请稍后重试</div>';
     return;
   }
   const url=sources[i];
@@ -79,17 +50,7 @@ function tryLoad(i){
     const stage=document.getElementById('stage');
     stage.innerHTML='';
     img.alt='照片';
-    img.style.maxWidth='100%';
-    img.style.maxHeight='78vh';
-    img.style.objectFit='contain';
-    img.style.borderRadius='8px';
-    img.style.boxShadow='0 10px 50px rgba(0,0,0,.5)';
     stage.appendChild(img);
-    const save=document.getElementById('save');
-    save.href=url;
-    save.download=decodeURIComponent(name.split('_').slice(2).join('_'))||'photo.jpg';
-    document.getElementById('open').href=url;
-    document.getElementById('bottom').style.display='flex';
   };
   img.onerror=()=>tryLoad(i+1);
   img.src=url;
