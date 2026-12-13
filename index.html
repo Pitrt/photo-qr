@@ -3,161 +3,131 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>照片二维码相册</title>
+<title>证书二维码生成器</title>
 <style>
-  :root{
-    --bg:#f5f6f8; --card:#fff; --ink:#1f2329; --sub:#8a9099;
-    --line:#e8eaed; --brand:#4f6ef7; --brand2:#6b8bff;
-    --ok:#1aad5a; --err:#e5484d; --shadow:0 6px 24px rgba(30,40,80,.08);
-  }
+  :root{--bg:#f5f6f8;--card:#fff;--ink:#1f2329;--sub:#8a9099;--line:#e8eaed;
+    --brand:#4f6ef7;--ok:#1aad5a;--err:#e5484d;--shadow:0 6px 24px rgba(30,40,80,.08)}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-       background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px}
-  header{padding:36px 0 22px;text-align:center}
-  header h1{font-size:27px;font-weight:700;letter-spacing:-.5px}
+    background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px 80px}
+  header{padding:36px 0 8px;text-align:center}
+  header h1{font-size:26px;font-weight:700;letter-spacing:-.5px}
   header h1 .dot{color:var(--brand)}
   header p{color:var(--sub);font-size:14px;margin-top:6px}
-
   .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;
-         box-shadow:var(--shadow);padding:22px 24px;margin-bottom:18px}
-
-  .token-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .token-row input{flex:1;min-width:220px;font-size:14px}
-  input[type=password],input[type=text]{padding:11px 14px;border:1px solid var(--line);
-    border-radius:10px;outline:none;transition:.2s;background:#fafbfc}
+    box-shadow:var(--shadow);padding:22px 24px;margin-bottom:18px}
+  .label{font-size:13px;font-weight:600;color:var(--sub);margin-bottom:10px;
+    display:flex;align-items:center;gap:7px}
+  .badge{font-size:11px;font-weight:500;background:#eef1ff;color:var(--brand);
+    padding:2px 8px;border-radius:20px}
+  details summary{cursor:pointer;font-size:13px;color:var(--sub);font-weight:600;outline:none}
+  details[open] summary{margin-bottom:12px}
+  input[type=password],input[type=text]{padding:10px 13px;border:1px solid var(--line);
+    border-radius:10px;outline:none;transition:.2s;background:#fafbfc;font-size:14px}
   input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(79,110,247,.12)}
-  .label{font-size:13px;font-weight:600;color:var(--sub);margin-bottom:9px;display:flex;
-         align-items:center;gap:7px}
-  .label .badge{font-size:11px;font-weight:500;background:#eef1ff;color:var(--brand);
-         padding:2px 8px;border-radius:20px}
-
+  .token-row{display:flex;gap:10px;flex-wrap:wrap}
+  .token-row input{flex:1;min-width:200px}
   button{border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;
-    border-radius:10px;padding:11px 18px;transition:.18s;white-space:nowrap}
+    border-radius:10px;padding:11px 18px;transition:.18s}
   .btn{background:var(--brand);color:#fff}
-  .btn:hover{background:#3d5ce8;transform:translateY(-1px)}
-  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .btn:hover{background:#3d5ce8}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
   .btn-ghost{background:#f0f2f6;color:var(--ink)}
   .btn-ghost:hover{background:#e6e9ef}
-  .btn-sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
-
-  .drop{border:2px dashed #cdd4e0;border-radius:14px;padding:34px 20px;text-align:center;
+  .btn-lg{padding:14px 22px;font-size:15px;width:100%}
+  .drop{border:2px dashed #cdd4e0;border-radius:14px;padding:40px 20px;text-align:center;
     cursor:pointer;transition:.2s;background:#fafbff}
   .drop:hover,.drop.drag{border-color:var(--brand);background:#f2f5ff}
-  .drop .ic{font-size:34px;line-height:1}
+  .drop .ic{font-size:38px;line-height:1}
   .drop .t{margin-top:10px;font-weight:600;font-size:15px}
   .drop .s{color:var(--sub);font-size:13px;margin-top:3px}
-
   .status{margin-top:12px;font-size:13px;padding:10px 14px;border-radius:9px;display:none}
   .status.show{display:block}
   .status.ok{background:#eaf8f0;color:var(--ok)}
   .status.err{background:#fdecec;color:var(--err)}
   .status.info{background:#eef1ff;color:var(--brand)}
-
-  .bar{display:flex;justify-content:space-between;align-items:center;margin:26px 2px 14px}
-  .bar h2{font-size:18px;font-weight:700}
-  .bar .count{color:var(--sub);font-size:13px;font-weight:400}
-
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
-    box-shadow:var(--shadow);transition:.2s}
-  .card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(30,40,80,.13)}
-  .thumb{width:100%;height:170px;object-fit:cover;background:#eef0f3;display:block}
-  .card .info{padding:12px 13px 14px}
-  .card .nm{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;
-    text-overflow:ellipsis;font-weight:600}
-  .card .meta{font-size:11.5px;color:var(--sub);margin:3px 0 11px}
-  .card .acts{display:flex;gap:7px}
-  .card .acts button{flex:1}
-  .ico-btn{background:#f0f2f6;color:var(--ink)}
-  .del-btn{background:#fdeeee;color:var(--err)}
-
-  .empty{text-align:center;padding:60px 20px;color:var(--sub)}
-  .empty .ic{font-size:44px;opacity:.4}
-  .empty .t{margin-top:12px;font-size:15px}
-
-  /* 二维码弹窗 */
-  .mask{position:fixed;inset:0;background:rgba(18,22,32,.55);display:none;
-    align-items:center;justify-content:center;z-index:50;padding:20px;backdrop-filter:blur(3px)}
-  .mask.show{display:flex}
-  .modal{background:#fff;border-radius:18px;padding:28px 30px;max-width:420px;width:100%;
-    text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative}
-  .modal h3{font-size:19px;margin-bottom:4px}
-  .modal .ms{color:var(--sub);font-size:13px;margin-bottom:18px}
-  #qrbox{display:flex;justify-content:center;margin:6px 0 18px;min-height:200px}
-  .linkbox{display:flex;gap:8px;align-items:center;background:#f5f6f8;border-radius:9px;padding:8px 10px}
-  .linkbox input{flex:1;border:none;background:transparent;font-size:12px;padding:4px}
-  .modal .row{display:flex;gap:10px;margin-top:14px}
-  .modal .row button{flex:1}
-  .close{position:absolute;top:14px;right:16px;font-size:22px;color:var(--sub);
-    cursor:pointer;line-height:1;border:none;background:none}
-  .close:hover{color:var(--ink)}
-
   .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.5);
     border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
   @keyframes sp{to{transform:rotate(360deg)}}
-  .tip{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.7}
-  a{color:var(--brand);text-decoration:none}
+  .hint{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.7}
+  #previewPanel .stage{display:flex;justify-content:center;background:#eef0f3;
+    border-radius:12px;padding:16px;overflow:auto}
+  #previewCanvas{max-width:100%;max-height:560px;height:auto;cursor:grab;touch-action:none;
+    box-shadow:0 4px 20px rgba(0,0,0,.12)}
+  #previewCanvas.dragging{cursor:grabbing}
+  .ctrl{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px;color:var(--sub)}
+  .ctrl input[type=range]{flex:1;accent-color:var(--brand)}
+  .btnrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btnrow button{flex:1;min-width:130px}
+  .result-link{display:flex;gap:8px;align-items:center;background:#f5f6f8;border-radius:9px;
+    padding:9px 10px;margin:12px 0}
+  .result-link input{flex:1;border:none;background:transparent;font-size:12px;outline:none;min-width:0}
+  .steps{display:flex;gap:6px;align-items:center;color:var(--sub);font-size:12px;margin-bottom:16px;
+    flex-wrap:wrap}
+  .steps span{padding:4px 10px;border-radius:20px;background:#f0f2f6}
+  .steps span.on{background:#eef1ff;color:var(--brand);font-weight:600}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>照片二维码相册<span class="dot">.</span></h1>
-    <p>上传照片 → 生成二维码 → 扫码查看，就这么简单</p>
+    <h1>证书二维码生成器<span class="dot">.</span></h1>
+    <p>上传图片，自动生成二维码并印上去，扫码即可查看证书</p>
   </header>
 
-  <!-- 令牌配置 -->
   <div class="panel">
-    <div class="label">GitHub 访问令牌 <span class="badge">仅保存在你的浏览器</span></div>
-    <div class="token-row">
-      <input type="password" id="token" placeholder="粘贴 ghp_ 开头的令牌">
-      <button class="btn" id="saveToken">保存</button>
-      <button class="btn-ghost btn-sm" id="toggleToken">显示</button>
-    </div>
-    <div class="tip">首次使用需填写一次，之后自动记住。令牌只在本机浏览器存储，用于把照片存入你的仓库。</div>
-    <div class="status" id="tokenStatus"></div>
+    <details id="tokenBox">
+      <summary>⚙ GitHub 令牌设置（首次使用填一次，之后自动记住）</summary>
+      <div class="token-row" style="margin-top:12px">
+        <input type="password" id="token" placeholder="粘贴 ghp_ 开头的令牌">
+        <button class="btn" id="saveToken">保存</button>
+        <button class="btn-ghost" id="toggleToken">显示</button>
+      </div>
+      <div class="hint">令牌只存在你自己的浏览器，用于把图片存入你的仓库。</div>
+      <div class="status" id="tokenStatus"></div>
+    </details>
   </div>
 
-  <!-- 上传区 -->
-  <div class="panel">
-    <div class="label">上传照片</div>
+  <div class="panel" id="uploadPanel">
+    <div class="label">① 上传图片</div>
+    <div class="steps"><span class="on">上传图片</span>→<span>调整二维码</span>→<span>发布并下载</span></div>
     <div class="drop" id="drop">
       <div class="ic">📷</div>
-      <div class="t">点击选择，或把照片拖到这里</div>
-      <div class="s">支持 JPG / PNG / GIF / WEBP，可一次选多张</div>
+      <div class="t">点击选择，或把图片拖到这里</div>
+      <div class="s">支持 JPG / PNG，一次一张</div>
     </div>
-    <input type="file" id="file" accept="image/*" multiple hidden>
+    <input type="file" id="file" accept="image/*" hidden>
     <div class="status" id="upStatus"></div>
   </div>
 
-  <!-- 相册 -->
-  <div class="bar">
-    <h2>我的照片</h2>
-    <span class="count" id="count">加载中…</span>
+  <div class="panel" id="previewPanel" style="display:none">
+    <div class="label">② 调整二维码 <span class="badge">可直接拖动二维码</span></div>
+    <div class="stage"><canvas id="previewCanvas"></canvas></div>
+    <div class="ctrl">
+      <span>二维码大小</span>
+      <input type="range" id="sizeRange" min="18" max="50" value="32">
+      <span id="sizeVal">32%</span>
+    </div>
+    <div class="hint">把二维码拖到图片的空白处（不要挡住文字）。位置只是预览效果，发布后会按这个样子保存。</div>
+    <div class="btnrow">
+      <button class="btn btn-lg" id="publishBtn">③ 发布并生成</button>
+    </div>
+    <div class="status" id="pubStatus"></div>
   </div>
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" style="display:none">
-    <div class="ic">🖼️</div>
-    <div class="t">还没有照片，上传一张试试吧</div>
-  </div>
-</div>
 
-<!-- 二维码弹窗 -->
-<div class="mask" id="mask">
-  <div class="modal">
-    <button class="close" id="closeModal">×</button>
-    <h3>扫码查看照片</h3>
-    <div class="ms">用手机相机或微信扫一扫</div>
-    <div id="qrbox"></div>
-    <div class="linkbox">
-      <input type="text" id="shareLink" readonly>
-      <button class="btn btn-sm" id="copyLink">复制</button>
+  <div class="panel" id="resultPanel" style="display:none">
+    <div class="label">④ 完成 <span class="badge">可以发出去了</span></div>
+    <div class="status ok show" style="display:block">✓ 已发布到仓库，别人扫码即可查看这张证书</div>
+    <div class="result-link">
+      <input type="text" id="viewLink" readonly>
+      <button class="btn-ghost" id="copyLink" style="padding:8px 14px">复制</button>
     </div>
-    <div class="row">
+    <div class="btnrow">
+      <button class="btn" id="downloadCert">下载带码图片</button>
       <button class="btn-ghost" id="downloadQR">下载二维码</button>
-      <button class="btn" id="openView">打开照片</button>
     </div>
+    <div class="hint">「下载带码图片」就是最终要发出去的图；别人扫上面的码会打开证书查看页。</div>
   </div>
 </div>
 
@@ -166,27 +136,18 @@
 const OWNER='Pitrt', REPO='photo-qr', BRANCH='main';
 const API='https://api.github.com';
 const SITE='https://pitrt.github.io/photo-qr/';
-const RAW='https://raw.githubusercontent.com/Pitrt/photo-qr/main/photos/';
-const IMG_EXT=/\.(jpe?g|png|gif|webp|bmp|svg)$/i;
 
 const $=id=>document.getElementById(id);
 let token=localStorage.getItem('photo_qr_token')||'';
-let photos=[];
-let currentQR='';
+if(token) $('token').value=token;
 
-/* ---------- 状态提示 ---------- */
-function setStatus(el,msg,type){
-  el.textContent=msg; el.className='status show '+(type||'info');
-}
+function setStatus(el,msg,type){el.textContent=msg;el.className='status show '+(type||'info');}
 
-/* ---------- 令牌 ---------- */
-$('token').value=token;
 $('saveToken').onclick=()=>{
   const v=$('token').value.trim();
   if(!v){setStatus($('tokenStatus'),'请先粘贴令牌','err');return;}
-  token=v; localStorage.setItem('photo_qr_token',v);
+  token=v;localStorage.setItem('photo_qr_token',v);
   setStatus($('tokenStatus'),'✓ 令牌已保存','ok');
-  loadPhotos();
 };
 $('toggleToken').onclick=()=>{
   const t=$('token');
@@ -194,157 +155,183 @@ $('toggleToken').onclick=()=>{
   else{t.type='password';$('toggleToken').textContent='显示';}
 };
 
-/* ---------- 工具 ---------- */
-function fileToBase64(file){
-  return new Promise((res,rej)=>{
-    const r=new FileReader();
-    r.onload=()=>res(r.result.split(',')[1]);
-    r.onerror=rej;
-    r.readAsDataURL(file);
-  });
-}
+/* ---------- 状态 ---------- */
+const state={
+  origImg:null, qrCanvas:null, fileName:'', viewUrl:'',
+  qrRatio:0.32, cx:0.5, cy:0.757, dragging:false, dragDX:0, dragDY:0
+};
+const canvas=$('previewCanvas'), ctx=canvas.getContext('2d');
+
 function safeName(n){return n.replace(/[^\w.\-\u4e00-\u9fa5]/g,'_');}
-function imgURL(name){return SITE+'photos/'+encodeURIComponent(name);}
-function viewURL(name){return SITE+'view.html?img='+encodeURIComponent(name);}
 
-/* ---------- 加载照片列表 ---------- */
-async function loadPhotos(){
-  if(!token){setStatus($('tokenStatus'),'请先在上方填写 GitHub 令牌','err');
-    $('count').textContent='需要先配置令牌';return;}
-  $('count').textContent='加载中…';
-  try{
-    const r=await fetch(`${API}/repos/${OWNER}/${REPO}/contents/photos?ref=${BRANCH}`,{
-      headers:{Authorization:'token '+token}
-    });
-    if(r.status===404){photos=[];render();return;} // 目录还不存在
-    if(!r.ok){
-      const d=await r.json();
-      throw new Error(d.message||('HTTP '+r.status));
-    }
-    const data=await r.json();
-    photos=data.filter(x=>x.type==='file'&&IMG_EXT.test(x.name))
-               .sort((a,b)=>b.name.localeCompare(a.name));
-    render();
-  }catch(e){
-    $('count').textContent='加载失败';
-    setStatus($('tokenStatus'),'加载失败：'+e.message,'err');
-  }
-}
-
-/* ---------- 渲染相册 ---------- */
-function render(){
-  $('count').textContent=`共 ${photos.length} 张照片`;
-  const grid=$('grid'); grid.innerHTML='';
-  $('empty').style.display=photos.length?'none':'block';
-  photos.forEach(p=>{
-    const card=document.createElement('div'); card.className='card';
-    const u=imgURL(p.name);
-    const raw=RAW+encodeURIComponent(p.name);
-    const kb=(p.size/1024).toFixed(0);
-    card.innerHTML=`
-      <img class="thumb" src="${u}" alt="${p.name}"
-           onerror="this.onerror=null;this.src='${raw}'" loading="lazy">
-      <div class="info">
-        <div class="nm" title="${p.name}">${p.name}</div>
-        <div class="meta">${kb} KB · ${p.sha.slice(0,7)}</div>
-        <div class="acts">
-          <button class="btn btn-sm qrBtn">二维码</button>
-          <button class="ico-btn btn-sm copyBtn">复制链接</button>
-          <button class="del-btn btn-sm delBtn">删除</button>
-        </div>
-      </div>`;
-    card.querySelector('.qrBtn').onclick=()=>showQR(p.name);
-    card.querySelector('.copyBtn').onclick=()=>copy(viewURL(p.name));
-    card.querySelector('.delBtn').onclick=()=>delPhoto(p);
-    grid.appendChild(card);
-  });
-}
-
-/* ---------- 上传 ---------- */
+/* ---------- 上传图片 ---------- */
 const drop=$('drop'), fileInput=$('file');
 drop.onclick=()=>fileInput.click();
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag');};
 drop.ondragleave=()=>drop.classList.remove('drag');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');
-  handleFiles(e.dataTransfer.files);};
-fileInput.onchange=()=>{handleFiles(fileInput.files);fileInput.value='';};
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');onFile(e.dataTransfer.files[0]);};
+fileInput.onchange=()=>{onFile(fileInput.files[0]);fileInput.value='';};
 
-async function handleFiles(files){
-  if(!token){setStatus($('upStatus'),'请先在上方填写 GitHub 令牌','err');return;}
-  const arr=[...files].filter(f=>f.type.startsWith('image/'));
-  if(!arr.length){setStatus($('upStatus'),'没有找到图片文件','err');return;}
-  for(let i=0;i<arr.length;i++){
-    const f=arr[i];
-    setStatus($('upStatus'),`<span class="spin"></span>正在上传 ${i+1}/${arr.length}：${f.name}…`,'info');
-    try{
-      const name=Date.now()+'_'+Math.random().toString(36).slice(2,7)+'_'+safeName(f.name);
-      const content=await fileToBase64(f);
-      const r=await fetch(`${API}/repos/${OWNER}/${REPO}/contents/photos/${encodeURIComponent(name)}`,{
-        method:'PUT',
-        headers:{Authorization:'token '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({message:'upload '+name,content,branch:BRANCH})
+function onFile(file){
+  if(!file||!file.type.startsWith('image/')){setStatus($('upStatus'),'请选择图片文件','err');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      state.origImg=img;
+      state.fileName=Date.now()+'_'+Math.random().toString(36).slice(2,7)+'_'+safeName(file.name);
+      state.viewUrl=SITE+'view.html?img='+encodeURIComponent(state.fileName);
+      makeQR(state.viewUrl,()=>{
+        canvas.width=img.width;canvas.height=img.height;
+        draw(true);
+        $('previewPanel').style.display='block';
+        $('resultPanel').style.display='none';
+        setStatus($('upStatus'),'✓ 图片已载入，调整二维码位置后点「发布并生成」','ok');
+        $('previewPanel').scrollIntoView({behavior:'smooth',block:'start'});
       });
-      if(!r.ok){const d=await r.json();throw new Error(d.message||('HTTP '+r.status));}
-    }catch(e){
-      setStatus($('upStatus'),'上传失败「'+f.name+'」：'+e.message,'err');
-      return;
-    }
-  }
-  setStatus($('upStatus'),`✓ 成功上传 ${arr.length} 张照片`,'ok');
-  loadPhotos();
+    };
+    img.onerror=()=>setStatus($('upStatus'),'图片读取失败','err');
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
-/* ---------- 删除 ---------- */
-async function delPhoto(p){
-  if(!confirm('确定删除这张照片吗？\n'+p.name))return;
-  setStatus($('upStatus'),'正在删除…','info');
+/* ---------- 生成二维码 ---------- */
+function makeQR(text,cb){
+  const host=document.createElement('div');
+  host.style.cssText='position:absolute;left:-99999px;top:0';
+  document.body.appendChild(host);
+  new QRCode(host,{text:text,width:600,height:600,colorDark:'#000000',
+    colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  const c=host.querySelector('canvas');
+  if(c){state.qrCanvas=c;cb&&cb();}
+  else{
+    // 兜底：等 img 出现再画到 canvas
+    setTimeout(()=>{
+      const im=host.querySelector('img');
+      const cc=document.createElement('canvas');cc.width=600;cc.height=600;
+      cc.getContext('2d').drawImage(im,0,0,600,600);
+      state.qrCanvas=cc;cb&&cb();
+    },200);
+  }
+}
+
+/* ---------- 合成绘制 ---------- */
+function draw(guide){
+  const img=state.origImg, qc=state.qrCanvas;
+  if(!img||!qc)return;
+  const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+
+  const qs=Math.round(w*state.qrRatio);
+  const x=Math.round(state.cx*w-qs/2), y=Math.round(state.cy*h-qs/2);
+  const pad=Math.round(qs*0.08);
+  const fontPx=Math.max(12,Math.round(w*0.022));
+  const tipH=Math.round(fontPx*1.8);
+  const cardW=qs+pad*2, cardH=qs+pad*2+tipH;
+
+  // 白底卡片
+  ctx.fillStyle='#ffffff';
+  rr(ctx,x-pad,y-pad,cardW,cardH,Math.round(qs*0.03));ctx.fill();
+  // 二维码
+  ctx.drawImage(qc,x,y,qs,qs);
+  // 提示文字
+  ctx.fillStyle='#555';ctx.font=fontPx+'px -apple-system,"PingFang SC",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('扫码查看证书',x+qs/2,y+qs+pad+tipH/2);
+
+  if(guide){
+    ctx.strokeStyle='rgba(79,110,247,.9)';ctx.lineWidth=Math.max(2,w*0.002);
+    ctx.setLineDash([w*0.012,w*0.008]);
+    rr(ctx,x-pad,y-pad,cardW,cardH,Math.round(qs*0.03));ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  state._qrBox={x:x-pad,y:y-pad,w:cardW,h:cardH};
+}
+function rr(c,x,y,w,h,r){
+  c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+}
+
+/* ---------- 拖动 + 缩放 ---------- */
+function canvasPoint(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*(canvas.width/r.width),
+          y:(e.clientY-r.top)*(canvas.height/r.height)};
+}
+canvas.addEventListener('pointerdown',e=>{
+  const p=canvasPoint(e),b=state._qrBox;
+  if(b&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){
+    state.dragging=true;
+    state.dragDX=state.cx-p.x/canvas.width;
+    state.dragDY=state.cy-p.y/canvas.height;
+    canvas.classList.add('dragging');canvas.setPointerCapture(e.pointerId);
+  }
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!state.dragging)return;
+  const p=canvasPoint(e);
+  state.cx=Math.min(.95,Math.max(.05,p.x/canvas.width+state.dragDX));
+  state.cy=Math.min(.95,Math.max(.05,p.y/canvas.height+state.dragDY));
+  draw(true);
+});
+canvas.addEventListener('pointerup',e=>{
+  state.dragging=false;canvas.classList.remove('dragging');
+});
+$('sizeRange').oninput=e=>{
+  state.qrRatio=parseInt(e.target.value)/100;
+  $('sizeVal').textContent=e.target.value+'%';
+  draw(true);
+};
+
+/* ---------- 发布 ---------- */
+$('publishBtn').onclick=async()=>{
+  if(!token){$('tokenBox').open=true;setStatus($('pubStatus'),'请先在上方填写 GitHub 令牌','err');return;}
+  const btn=$('publishBtn');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>正在发布…';
+  setStatus($('pubStatus'),'正在上传到仓库…','info');
   try{
-    const r=await fetch(`${API}/repos/${OWNER}/${REPO}/contents/photos/${encodeURIComponent(p.name)}`,{
-      method:'DELETE',
+    draw(false); // 导出不带辅助框
+    const dataUrl=canvas.toDataURL('image/png');
+    const content=dataUrl.split(',')[1];
+    const r=await fetch(`${API}/repos/${OWNER}/${REPO}/contents/photos/${encodeURIComponent(state.fileName)}`,{
+      method:'PUT',
       headers:{Authorization:'token '+token,'Content-Type':'application/json'},
-      body:JSON.stringify({message:'delete '+p.name,sha:p.sha,branch:BRANCH})
+      body:JSON.stringify({message:'upload certificate with QR',content,branch:BRANCH})
     });
     if(!r.ok){const d=await r.json();throw new Error(d.message||('HTTP '+r.status));}
-    setStatus($('upStatus'),'✓ 已删除','ok');
-    loadPhotos();
-  }catch(e){setStatus($('upStatus'),'删除失败：'+e.message,'err');}
-}
-
-/* ---------- 二维码 ---------- */
-function showQR(name){
-  const link=viewURL(name); currentQR=link;
-  $('shareLink').value=link;
-  const box=$('qrbox'); box.innerHTML='';
-  new QRCode(box,{text:link,width:200,height:200,colorDark:'#1f2329',
-    colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-  $('mask').classList.add('show');
-}
-$('closeModal').onclick=()=>$('mask').classList.remove('show');
-$('mask').onclick=e=>{if(e.target===$('mask'))$('mask').classList.remove('show');};
-$('openView').onclick=()=>window.open(currentQR,'_blank');
-$('copyLink').onclick=()=>copy($('shareLink').value);
-$('downloadQR').onclick=()=>{
-  const img=$('qrbox').querySelector('img')||$('qrbox').querySelector('canvas');
-  if(!img)return;
-  const a=document.createElement('a');
-  a.download='照片二维码.png';
-  a.href=img.src||$('qrbox').querySelector('canvas').toDataURL();
-  a.click();
+    $('viewLink').value=state.viewUrl;
+    $('resultPanel').style.display='block';
+    setStatus($('pubStatus'),'','info');$('pubStatus').className='status';
+    $('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
+    draw(true); // 恢复辅助框
+  }catch(e){
+    setStatus($('pubStatus'),'发布失败：'+e.message,'err');
+    draw(true);
+  }finally{
+    btn.disabled=false;btn.textContent='③ 发布并生成';
+  }
 };
-function copy(text){
-  if(navigator.clipboard&&window.isSecureContext){
-    navigator.clipboard.writeText(text).then(()=>alert('链接已复制')).catch(()=>fallbackCopy(text));
-  }else fallbackCopy(text);
-}
-function fallbackCopy(text){
-  const ta=document.createElement('textarea');ta.value=text;
-  ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
-  ta.select();document.execCommand('copy');document.body.removeChild(ta);
-  alert('链接已复制');
-}
 
-/* ---------- 启动 ---------- */
-loadPhotos();
+/* ---------- 成果操作 ---------- */
+$('copyLink').onclick=()=>{
+  const ta=document.createElement('textarea');ta.value=$('viewLink').value;
+  document.body.appendChild(ta);ta.select();document.execCommand('copy');
+  document.body.removeChild(ta);alert('链接已复制');
+};
+$('downloadCert').onclick=()=>{
+  if(!state.origImg)return;
+  draw(false);
+  const a=document.createElement('a');
+  a.download='证书_带二维码.png';a.href=canvas.toDataURL('image/png');a.click();
+  draw(true);
+};
+$('downloadQR').onclick=()=>{
+  if(!state.qrCanvas)return;
+  const a=document.createElement('a');
+  a.download='证书二维码.png';a.href=state.qrCanvas.toDataURL('image/png');a.click();
+};
 </script>
 </body>
 </html>
