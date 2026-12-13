@@ -67,6 +67,17 @@
     flex-wrap:wrap}
   .steps span{padding:4px 10px;border-radius:20px;background:#f0f2f6}
   .steps span.on{background:#eef1ff;color:var(--brand);font-weight:600}
+  .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:6px}
+  .photo-card{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fafbfc}
+  .photo-card .thumb{width:100%;height:150px;object-fit:contain;object-position:top center;
+    background:#eef0f3;display:block;cursor:pointer}
+  .photo-card .meta{padding:8px 9px}
+  .photo-card .nm{font-size:11px;color:var(--sub);word-break:break-all;line-height:1.4;
+    height:30px;overflow:hidden}
+  .photo-card .acts{display:flex;gap:6px;margin-top:7px}
+  .photo-card .acts button{flex:1;padding:6px 4px;font-size:12px}
+  .btn-danger{background:#fdecec;color:var(--err)}
+  .btn-danger:hover{background:#fbdcdc}
 </style>
 </head>
 <body>
@@ -128,6 +139,13 @@
       <button class="btn-ghost" id="downloadQR">下载二维码</button>
     </div>
     <div class="hint">「下载带码图片」就是最终要发出去的图；别人扫上面的码会打开证书查看页。</div>
+  </div>
+
+  <div class="panel" id="managePanel">
+    <div class="label">⑤ 已发布照片管理 <span class="badge" id="photoCount">0 张</span></div>
+    <div class="hint" style="margin:0 0 12px">这里列出仓库里所有照片，点「删除」即可移除（删除后对应的二维码就打不开了）。</div>
+    <div class="photo-grid" id="photoList"></div>
+    <div class="status" id="manageStatus"></div>
   </div>
 </div>
 
@@ -340,6 +358,60 @@ $('downloadQR').onclick=()=>{
   const a=document.createElement('a');
   a.download='证书二维码.png';a.href=state.qrCanvas.toDataURL('image/png');a.click();
 };
+
+/* ---------- 已发布照片管理 ---------- */
+async function loadPhotos(){
+  const box=$('photoList');
+  try{
+    const r=await fetch(`${API}/repos/${OWNER}/${REPO}/contents/photos`);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const list=await r.json();
+    $('photoCount').textContent=list.length+' 张';
+    if(!list.length){box.innerHTML='<div class="hint">仓库里还没有照片</div>';return;}
+    box.innerHTML='';
+    list.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{
+      const card=document.createElement('div');card.className='photo-card';
+      const img=document.createElement('img');img.className='thumb';
+      img.src=SITE+'photos/'+encodeURIComponent(p.name);
+      img.alt=p.name;
+      img.onerror=()=>{img.style.opacity='.25';};
+      img.onclick=()=>window.open(SITE+'view.html?img='+encodeURIComponent(p.name),'_blank');
+      const meta=document.createElement('div');meta.className='meta';
+      const nm=document.createElement('div');nm.className='nm';nm.textContent=p.name;nm.title=p.name;
+      const acts=document.createElement('div');acts.className='acts';
+      const open=document.createElement('button');open.className='btn-ghost';open.textContent='查看';
+      open.onclick=()=>window.open(SITE+'view.html?img='+encodeURIComponent(p.name),'_blank');
+      const del=document.createElement('button');del.className='btn-danger';del.textContent='删除';
+      del.onclick=()=>deletePhoto(p);
+      acts.appendChild(open);acts.appendChild(del);
+      meta.appendChild(nm);meta.appendChild(acts);
+      card.appendChild(img);card.appendChild(meta);
+      box.appendChild(card);
+    });
+  }catch(e){
+    setStatus($('manageStatus'),'加载照片列表失败：'+e.message,'err');
+  }
+}
+async function deletePhoto(p){
+  if(!token){$('tokenBox').open=true;
+    setStatus($('manageStatus'),'删除需要 GitHub 令牌，请先在上方令牌设置里粘贴保存','err');
+    $('tokenBox').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(!confirm('确定删除「'+p.name+'」吗？\n\n删除后，别人扫这张照片的二维码将打不开。此操作不可撤销。'))return;
+  setStatus($('manageStatus'),'正在删除 '+p.name+' …','info');
+  try{
+    const r=await fetch(`${API}/repos/${OWNER}/${REPO}/contents/photos/${encodeURIComponent(p.name)}`,{
+      method:'DELETE',
+      headers:{Authorization:'token '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({message:'delete photo: '+p.name,sha:p.sha,branch:BRANCH})
+    });
+    if(!r.ok){const d=await r.json();throw new Error(d.message||('HTTP '+r.status));}
+    setStatus($('manageStatus'),'✓ 已删除 '+p.name,'ok');
+    loadPhotos();
+  }catch(e){
+    setStatus($('manageStatus'),'删除失败：'+e.message,'err');
+  }
+}
+loadPhotos();
 </script>
 </body>
 </html>
