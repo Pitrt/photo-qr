@@ -177,18 +177,21 @@ function onFile(file){
   const reader=new FileReader();
   reader.onload=e=>{
     const img=new Image();
-    img.onload=()=>{
+    img.onload=async()=>{
       state.origImg=img;
       state.fileName=Date.now()+'_'+Math.random().toString(36).slice(2,7)+'_'+safeName(file.name);
       state.viewUrl=SITE+'view.html?img='+encodeURIComponent(state.fileName);
-      makeQR(state.viewUrl,()=>{
+      try{
+        await makeQR(state.viewUrl);
         canvas.width=img.width;canvas.height=img.height;
         draw(true);
         $('previewPanel').style.display='block';
         $('resultPanel').style.display='none';
         setStatus($('upStatus'),'✓ 图片已载入，调整二维码位置后点「发布并生成」','ok');
         $('previewPanel').scrollIntoView({behavior:'smooth',block:'start'});
-      });
+      }catch(err){
+        setStatus($('upStatus'),'二维码生成失败：'+err.message,'err');
+      }
     };
     img.onerror=()=>setStatus($('upStatus'),'图片读取失败','err');
     img.src=e.target.result;
@@ -197,23 +200,29 @@ function onFile(file){
 }
 
 /* ---------- 生成二维码 ---------- */
-function makeQR(text,cb){
-  const host=document.createElement('div');
-  host.style.cssText='position:absolute;left:-99999px;top:0';
-  document.body.appendChild(host);
-  new QRCode(host,{text:text,width:600,height:600,colorDark:'#000000',
-    colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
-  const c=host.querySelector('canvas');
-  if(c){state.qrCanvas=c;cb&&cb();}
-  else{
-    // 兜底：等 img 出现再画到 canvas
-    setTimeout(()=>{
+function makeQR(text){
+  return new Promise((resolve,reject)=>{
+    const host=document.createElement('div');
+    host.style.cssText='position:absolute;left:-99999px;top:0';
+    document.body.appendChild(host);
+    try{
+      new QRCode(host,{text:text,width:600,height:600,colorDark:'#000000',
+        colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+    }catch(e){reject(e);return;}
+    const c=host.querySelector('canvas');
+    if(c && c.getContext){state.qrCanvas=c;resolve();return;}
+    // 兜底：qrcode.js 有时生成 <img>，等它真正加载完再画进 canvas
+    let waited=0;
+    const timer=setInterval(()=>{
       const im=host.querySelector('img');
-      const cc=document.createElement('canvas');cc.width=600;cc.height=600;
-      cc.getContext('2d').drawImage(im,0,0,600,600);
-      state.qrCanvas=cc;cb&&cb();
-    },200);
-  }
+      if(im && im.complete && im.naturalWidth){
+        const cc=document.createElement('canvas');cc.width=600;cc.height=600;
+        cc.getContext('2d').drawImage(im,0,0,600,600);
+        state.qrCanvas=cc;clearInterval(timer);resolve();
+      }else if(waited>4000){clearInterval(timer);reject(new Error('二维码生成超时'));}
+      waited+=50;
+    },50);
+  });
 }
 
 /* ---------- 合成绘制 ---------- */
@@ -286,6 +295,11 @@ $('publishBtn').onclick=async()=>{
   btn.disabled=true;btn.innerHTML='<span class="spin"></span>正在发布…';
   setStatus($('pubStatus'),'正在上传到仓库…','info');
   try{
+    // 发布前确保二维码已生成并处理完兜底 img
+    if(!state.qrCanvas){
+      await new Promise(r=>setTimeout(r,300));
+      if(!state.qrCanvas) throw new Error('二维码尚未生成，请稍候重试');
+    }
     draw(false); // 导出不带辅助框
     const dataUrl=canvas.toDataURL('image/png');
     const content=dataUrl.split(',')[1];
